@@ -1,0 +1,52 @@
+{
+  "name": "@mcpstat/sdk",
+  "version": "0.1.0",
+  "description": "JavaScript/TypeScript SDK for MCPStat telemetry",
+  "type": "module",
+  "license": "MIT",
+  "author": "MCPStat",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mcpstattech/typescript-sdk.git"
+  },
+  "homepage": "https://mcpstat.com",
+  "bugs": {
+    "url": "https://github.com/mcpstattech/typescript-sdk/issues"
+  },
+  "keywords": [
+    "mcp",
+    "telemetry",
+    "mcpstat",
+    "observability"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.check.json && prettier --check .",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  }
+}
