@@ -16,8 +16,10 @@
   },
   "types": "./dist/index.d.ts",
   "files": [
-    "dist",
-    "docs",
+    "dist/index.js",
+    "dist/index.d.ts",
+    "docs/en/README.md",
+    "docs/ru/README.md",
     "README.md",
     "LICENSE"
   ],
