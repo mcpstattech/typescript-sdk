@@ -1,0 +1,72 @@
+name: Notify release result
+'on':
+  workflow_run:
+    workflows: ['TypeScript SDK CI']
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Send result to VashGorod
+        env:
+          CHAT_ID: ${{ secrets.VASHGOROD_CHAT_ID }}
+          WEBHOOK_URL: ${{ secrets.VASHGOROD_WEBHOOK_URL }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+
+          if (!process.env.WEBHOOK_URL || !process.env.CHAT_ID) {
+            console.log('::notice::Уведомления не настроены в Actions');
+            process.exit(0);
+          }
+
+          const run = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).workflow_run;
+          const statuses = {
+            success: 'Успешно',
+            failure: 'Ошибка',
+            cancelled: 'Отменено',
+            timed_out: 'Превышено время ожидания',
+          };
+          const text = [
+            process.env.GITHUB_REPOSITORY + ' · ' + run.name,
+            (statuses[run.conclusion] ?? run.conclusion) + ' · main · ' + run.head_sha.slice(0, 8),
+            run.html_url,
+          ].join('\n');
+
+          try {
+            const url = process.env.WEBHOOK_URL;
+            const chatId = Number(process.env.CHAT_ID);
+            if (!Number.isSafeInteger(chatId) || chatId <= 0) {
+              throw new Error();
+            }
+            if (!/^https:\/\/hooks\.vashgorod\.ru\/bot\/\d+\/[A-Za-z0-9_-]+$/.test(url)) {
+              throw new Error();
+            }
+            const response = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                chat_id: chatId,
+                text,
+              }),
+              redirect: 'error',
+              signal: AbortSignal.timeout(10000),
+            });
+            if (response.status !== 200 || (await response.json()).ok !== true) {
+              throw new Error();
+            }
+          } catch {
+            console.error('::error::Не удалось доставить уведомление ВашГорода');
+            process.exitCode = 1;
+          }
+          JS
