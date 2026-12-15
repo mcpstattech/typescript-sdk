@@ -1,7 +1,7 @@
 name: Notify release result
-'on':
+"on":
   workflow_run:
-    workflows: ['TypeScript SDK CI']
+    workflows: ["TypeScript SDK CI"]
     types: [completed]
     branches: [main]
 
